@@ -2,111 +2,241 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Калькулятор ВЭД-платежей</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:var(--tg-theme-bg-color,#ffffff);--ink:var(--tg-theme-text-color,#0b1f2a);--card:var(--tg-theme-secondary-bg-color,#eef5f8);--mute:var(--tg-theme-hint-color,#5b7480);--acc:var(--tg-theme-button-color,#2a8bd6);--acc-ink:var(--tg-theme-button-text-color,#ffffff);--link:var(--tg-theme-link-color,#2a8bd6)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,Roboto,sans-serif;padding:14px 14px 90px;overflow-x:clip}
-h1{font-size:22px;line-height:1.15;margin:0 0 4px}
-.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:var(--card);border-radius:14px;padding:12px}
-label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-label.w{grid-column:1/-1}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;border-radius:10px;padding:10px;min-height:44px;width:100%}
-input:focus,select:focus{outline:2px solid var(--acc)}
-.top{margin:14px 0 8px;font-size:15px}
-.top b{color:var(--acc)}
-.row{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
-.row.best{outline:2px solid var(--acc)}
-.row.off{opacity:.5}
-.n{font-weight:600}
-.s{font-weight:600;text-align:end;white-space:nowrap}
-.m{font-size:12px;color:var(--mute)}
-.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:4px}
-.bar i{display:block;height:100%;background:var(--acc)}
-details{margin-top:14px;font-size:13px;color:var(--mute)}
-details a{color:var(--link)}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-.lead{display:block;width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:600}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--bg:#eef1f5;--paper:#ffffff;--ink:#0d1117;--mute:#5d6b7a;--line:#d8dee6;--hot:#ff3d5a;--sea:#00a99d;--chip:#e3e8ef;--shadow:0 18px 40px -18px rgba(13,17,23,.35)}
+:root[data-theme=dark]{--bg:#0a0d13;--paper:#141a24;--ink:#eef2f6;--mute:#8d9aab;--line:#263040;--chip:#1c2431;--shadow:0 18px 40px -18px rgba(0,0,0,.8)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;padding:14px 14px calc(24px + env(safe-area-inset-bottom));overflow-x:clip}
+.u{font-family:Unbounded,Inter,sans-serif;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+input{font:inherit;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>Сколько стоит оплатить инвойс</h1>
-<p class="sub">Сравнение публичных тарифов платёжных агентов</p>
-<form id="f">
-<label>Сумма<input id="amt" type="number" inputmode="decimal" value="40000"></label>
-<label>Валюта<select id="cur"><option>USD</option><option>EUR</option><option>CNY</option><option>AED</option></select></label>
-<label>Курс, ₽<input id="rate" type="number" inputmode="decimal" step="0.01" value="80"></label>
-<label>Курс USD, ₽<input id="usd" type="number" inputmode="decimal" step="0.01" value="80"></label>
-<label>Наценка на курс, %<input id="fx" type="number" inputmode="decimal" step="0.1" value="0"></label>
-<label>Страна<select id="geo"><option value="">Любая</option><option value="CN">Китай</option><option value="HK">Гонконг</option><option value="AE">ОАЭ</option><option value="TR">Турция</option><option value="EU">Европа</option><option value="ID">Индонезия</option><option value="JP">Япония</option><option value="KR">Корея</option></select></label>
-</form>
-<p class="top" id="top"></p>
-<div id="list"></div>
-<details><summary>Откуда цифры</summary><p>Тарифы взяты с сайтов агентов, последняя проверка: <span id="chk">—</span>. «От» означает минимальную ставку: точную агент называет после того, как увидит инвойс. Цифры A7 взяты из обзоров на vc.ru и dtf.ru. Точка — это банк, а не агент.</p><ul id="srcs"></ul></details>
+
+<style>
+.tk{background:var(--paper);border-radius:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tk-top{padding:18px 18px 16px;background:linear-gradient(135deg,var(--hot),#ff7a59);color:#fff}
+.tk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:10px}
+.code{font-size:40px;line-height:1;font-weight:700}
+.place{font-size:12px;opacity:.85;margin-top:6px}
+.right{text-align:end}
+.route{height:46px;width:100%;align-self:center}
+.amt{padding:16px 18px 14px}
+.amt label{font-size:12px;color:var(--mute);display:block}
+.amt-in{display:flex;align-items:baseline;gap:8px}
+.amt input{border:0;background:none;outline:none;padding:4px 0 0;font:700 clamp(30px,10vw,42px)/1.1 Unbounded,Inter,sans-serif;width:100%;font-variant-numeric:tabular-nums}
+.amt span{font:500 18px Unbounded,sans-serif;color:var(--mute)}
+.perf{position:relative;height:22px}
+.perf::before{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed var(--line)}
+.perf i{position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.perf i:first-child{left:-11px}.perf i:last-child{right:-11px}
+.stub{padding:8px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.stub small{color:var(--mute);font-size:12px}
+.best-n{font-weight:600;font-size:17px}
+.best-sum{font-size:24px;font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
+.best-pct{color:var(--sea);font-weight:600;text-align:end;font-size:13px}
+.stamp{display:inline-block;transform:rotate(-4deg);border:2px solid var(--sea);color:var(--sea);border-radius:8px;padding:2px 8px;font:700 11px Unbounded,sans-serif;opacity:.35;transition:opacity .3s}
+.stamp.on{opacity:.9}
+</style>
+<section class="tk" id="ticket">
+ <div class="tk-top">
+  <div class="tk-row">
+   <div><div class="code u">RUB</div><div class="place">Россия</div></div>
+   <svg class="route" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M4 40 C60 -4 140 -4 196 40" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" opacity=".9"/><circle id="dot" r="5" fill="#fff"/></svg>
+   <div class="right"><div class="code u" id="toCode">USD</div><div class="place" id="toPlace">Любая страна</div></div>
+  </div>
+ </div>
+ <div class="amt">
+  <label for="amt">Сумма инвойса</label>
+  <div class="amt-in"><input id="amt" inputmode="decimal" autocomplete="off" value="40 000"><span id="amtCur">USD</span></div>
+ </div>
+ <div class="perf"><i></i><i></i></div>
+ <div class="stub">
+  <div><span class="stamp" id="stamp">Лучшая цена</span></div><small style="text-align:end">комиссия сверх суммы</small>
+  <div class="best-n" id="bestN">—</div><div class="best-sum u" id="bestSum">—</div>
+  <small id="bestMeta"></small><div class="best-pct" id="bestPct"></div>
+ </div>
+</section>
+
+<style>
+.ctl{margin-top:18px;display:grid;gap:14px}
+.lbl{font-size:12px;color:var(--mute);margin:0 0 6px 2px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.seg button,.chips button{border:0;min-height:44px;border-radius:11px;background:none;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:0 16px;background:var(--chip);border-radius:999px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+details.adv{background:var(--paper);border-radius:16px;padding:0 14px}
+details.adv summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:500}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary b{font-weight:500;color:var(--mute);font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:14px}
+.grid3 label{font-size:11px;color:var(--mute);display:grid;gap:4px}
+.grid3 input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:16px;min-height:44px;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.note{font-size:11px;color:var(--mute);padding-bottom:12px;margin:-6px 0 0}
+</style>
+<section class="ctl">
+ <div><p class="lbl">Валюта платежа</p><div class="seg" id="cur"></div></div>
+ <div><p class="lbl">Страна получателя</p><div class="chips" id="geo"></div></div>
+ <details class="adv"><summary>Курс и наценка <b id="rateSum">загружаю курс ЦБ…</b></summary>
+  <div class="grid3">
+   <label>Курс, ₽<input id="rate" inputmode="decimal"></label>
+   <label>Курс USD, ₽<input id="usd" inputmode="decimal"></label>
+   <label>Наценка, %<input id="fx" inputmode="decimal" value="0"></label>
+  </div>
+  <p class="note">Агенты зарабатывают и на конвертации. Впишите наценку из их предложения, чтобы сравнить честно.</p>
+ </details>
+</section>
+
+<style>
+.board{margin-top:22px}
+.board h2{font-size:18px;margin:0 0 10px 2px;font-weight:700}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+.row .i{font:700 13px Unbounded,sans-serif;color:var(--mute)}
+.row .n{font-weight:600}
+.row .m{font-size:12px;color:var(--mute)}
+.row .s{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
+.row .p{text-align:end;font-size:12px;color:var(--mute)}
+.row .bar{grid-column:2/-1;height:4px;border-radius:2px;background:var(--chip);overflow:hidden;margin-top:6px}
+.row .bar i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .4s}
+.row.first .i{color:var(--hot)}
+.row.first .bar i{background:var(--hot)}
+.row.off{opacity:.45}
+.row.ref .n::after{content:"ориентир";margin-left:6px;font-size:10px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--chip);color:var(--mute);vertical-align:2px}
+.src{margin-top:20px;font-size:12px;color:var(--mute)}
+.src summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.src a{color:var(--sea)}
+.src ul{padding-left:18px;margin:4px 0 0}
+.lead{display:block;width:100%;min-height:52px;margin-top:18px;border:0;border-radius:14px;background:var(--hot);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+</style>
+<section class="board">
+ <h2 class="u">Табло агентов</h2>
+ <div id="list"><p class="m" style="color:var(--mute)">Загружаю тарифы…</p></div>
+ <details class="src"><summary>Откуда цифры · проверено&nbsp;<span id="chk">—</span></summary>
+  <p>Ставки взяты с сайтов агентов. «От» означает минимальную ставку: точную агент называет, когда увидит инвойс. Цифры A7 взяты из обзоров на vc.ru и dtf.ru. Точка — это банк, а не агент. Курс ЦБ берётся с cbr-xml-daily.ru.</p>
+  <ul id="srcs"></ul>
+ </details>
+</section>
+
 <script>
 {
 const BOT='ved_pay_calc_bot';
-let A=[];
+const CURS=['USD','EUR','CNY','AED'];
+const GEOS=[['','Любая','Любая страна'],['CN','Китай'],['HK','Гонконг'],['AE','ОАЭ'],['TR','Турция'],['EU','Европа'],['ID','Индонезия'],['JP','Япония'],['KR','Корея']];
 const tg=window.Telegram&&Telegram.WebApp;
 const $=id=>document.getElementById(id);
-const f=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function fee(a,usd,rub){
+const num=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'))||0;
+const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const haptic=()=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged()}catch(e){}};
+let A=[],cbr=null,st={cur:'USD',geo:''},last=null;
+
+try{const s=JSON.parse(localStorage.getItem('vedmini2')||'null');if(s){st.cur=s.cur||'USD';st.geo=s.geo||'';$('amt').value=s.amt||$('amt').value;$('fx').value=s.fx??0;if(s.rate)$('rate').value=s.rate;if(s.usd)$('usd').value=s.usd}}catch(e){}
+
+function chips(){
+ $('cur').innerHTML=CURS.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===st.cur)+'">'+c+'</button>').join('');
+ $('geo').innerHTML=GEOS.map(g=>'<button type="button" data-g="'+g[0]+'" aria-pressed="'+(g[0]===st.geo)+'">'+g[1]+'</button>').join('');
+}
+function cbrRate(c){if(!cbr||!cbr.Valute[c])return null;const v=cbr.Valute[c];return +(v.Value/v.Nominal).toFixed(4)}
+function fee(a,usd,r){
  const x=a.fee;if(!x)return null;
- if(x.type==='pct')return{r:rub*x.p/100,t:x.t};
+ if(x.type==='pct')return{r:r*x.p/100,t:x.t};
  if(x.type==='tiers'){
   if(usd<x.fixedBelowUsd)return{r:x.fixedRub,t:'фикс '+x.fixedRub.toLocaleString('ru-RU')+' ₽ до $'+(x.fixedBelowUsd/1000)+' тыс.'};
   const p=x.tiers.find(t=>t[0]===null||usd<t[0])[1];
-  return{r:Math.max(rub*p/100,x.minRub||0),t:String(p).replace('.',',')+x.note};
+  return{r:Math.max(r*p/100,x.minRub||0),t:String(p).replace('.',',')+x.note};
  }
  return null;
 }
-let last=null;
+let animFrom=0,animId=0;
+function countTo(el,to){
+ const from=animFrom,t0=performance.now(),id=++animId;animFrom=to;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=rub(to);return}
+ const step=t=>{if(id!==animId)return;const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);el.textContent=rub(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
 function calc(){
- const amt=+$('amt').value||0,cur=$('cur').value,rate=+$('rate').value||0,usd=+$('usd').value||1,fx=+$('fx').value||0,geo=$('geo').value;
- const rub=amt*rate,inUsd=rub/usd;
+ const amt=num($('amt').value),rate=num($('rate').value),usd=num($('usd').value)||1,fx=num($('fx').value);
+ const r=amt*rate,inUsd=r/usd,cur=st.cur,geo=st.geo;
+ $('toCode').textContent=cur;$('amtCur').textContent=cur;
+ $('toPlace').textContent=(GEOS.find(g=>g[0]===geo)||[])[2]||(GEOS.find(g=>g[0]===geo)||[])[1];
+ $('rateSum').textContent=rate?(rate.toLocaleString('ru-RU')+' ₽ за '+cur+(fx?' + '+fx+'%':'')):'введите курс';
  const rows=A.map(a=>{
   let off='';
   if(geo&&a.geo&&!a.geo.includes(geo))off='не работает с этой страной';
   else if(a.cur&&!a.cur.includes(cur))off='не указывает '+cur;
   else if(a.min&&inUsd<a.min)off='минимум $'+a.min.toLocaleString('ru-RU');
-  const x=fee(a,inUsd,rub);
+  const x=fee(a,inUsd,r);
   if(!x)return{a,off:off||'тариф по запросу',tot:null};
-  return{a,off,tot:x.r+rub*fx/100,t:x.t};
+  return{a,off,tot:x.r+r*fx/100,t:x.t};
  });
- const best=rows.filter(r=>!r.off&&r.tot!=null&&r.a.k!=='ref').sort((p,q)=>p.tot-q.tot)[0];
- const max=Math.max(...rows.filter(r=>r.tot!=null).map(r=>r.tot),1);
+ const ok=rows.filter(x=>!x.off&&x.tot!=null&&x.a.k!=='ref').sort((p,q)=>p.tot-q.tot);
+ const best=ok[0];
+ const max=Math.max(...rows.filter(x=>x.tot!=null).map(x=>x.tot),1);
  rows.sort((p,q)=>(!!p.off-!!q.off)||((p.tot??1e18)-(q.tot??1e18)));
- $('top').innerHTML=best&&rub?'Дешевле всего: <b>'+esc(best.a.n)+'</b>, '+f(best.tot)+' ('+(best.tot/rub*100).toFixed(2)+'%) сверх '+f(rub):'Введите сумму и курс';
- $('list').innerHTML=rows.map(r=>'<div class="row'+(r===best?' best':'')+(r.off?' off':'')+'"><div><div class="n">'+esc(r.a.n)+'</div><div class="m">'+esc(r.off||r.t)+' · '+esc(r.a.days)+'</div></div><div class="s">'+(r.tot!=null?f(r.tot):'—')+'<div class="m">'+(r.tot!=null&&rub?(r.tot/rub*100).toFixed(2)+'%':'')+'</div></div><div class="bar"><i style="width:'+(r.tot!=null?r.tot/max*100:0)+'%"></i></div></div>').join('');
+ if(best&&r){
+  $('bestN').textContent=best.a.n;$('bestMeta').textContent=best.t+' · '+best.a.days;
+  $('bestPct').textContent=(best.tot/r*100).toFixed(2).replace('.',',')+'% · итого '+rub(r+best.tot);
+  countTo($('bestSum'),best.tot);$('stamp').classList.add('on');
+ }else{$('bestN').textContent=r?'Нет подходящих':'Введите сумму';$('bestSum').textContent='—';$('bestMeta').textContent='';$('bestPct').textContent='';$('stamp').classList.remove('on')}
+ let i=0;
+ $('list').innerHTML=rows.map(x=>{const n=x.off||x.tot==null||x.a.k==='ref'?'·':++i;return '<div class="row'+(x===best?' first':'')+(x.off?' off':'')+(x.a.k==='ref'?' ref':'')+'"><div class="i">'+n+'</div><div><div class="n">'+esc(x.a.n)+'</div><div class="m">'+esc(x.off||x.t)+' · '+esc(x.a.days)+'</div></div><div><div class="s">'+(x.tot!=null?rub(x.tot):'—')+'</div><div class="p">'+(x.tot!=null&&r?(x.tot/r*100).toFixed(2).replace('.',',')+'%':'')+'</div></div><div class="bar"><i style="width:'+(x.tot!=null?x.tot/max*100:0)+'%"></i></div></div>'}).join('');
  last={amt:Math.round(amt),cur,geo};
- try{localStorage.setItem('vedmini',JSON.stringify({amt,cur,rate,usd,fx,geo}))}catch(e){}
+ try{localStorage.setItem('vedmini2',JSON.stringify({cur,geo,amt:$('amt').value,fx:$('fx').value,rate:$('rate').value,usd:$('usd').value}))}catch(e){}
 }
+function fmtAmt(){const el=$('amt'),v=num(el.value);if(v)el.value=v.toLocaleString('ru-RU',{maximumFractionDigits:2})}
 function lead(){
- const p='lead_'+last.amt+'_'+last.cur+'_'+(last.geo||'XX');
- const u='https://t.me/'+BOT+'?start='+p;
+ if(!last||!last.amt)return;
+ const u='https://t.me/'+BOT+'?start=lead_'+last.amt+'_'+last.cur+'_'+(last.geo||'XX');
  if(tg&&tg.openTelegramLink){tg.openTelegramLink(u);tg.close()}else location.href=u;
 }
-try{const s=JSON.parse(localStorage.getItem('vedmini')||'null');if(s)for(const k in s)if($(k))$(k).value=s[k]}catch(e){}
-$('f').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());
+// route dot animation
+{const p=document.querySelector('.route path'),d=$('dot'),L=p.getTotalLength();let t=0;
+ const go=()=>{t=(t+0.004)%1;const pt=p.getPointAtLength(L*t);d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);requestAnimationFrame(go)};
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){const pt=p.getPointAtLength(L*.5);d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y)}else requestAnimationFrame(go)}
+
+chips();
+$('cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cur=b.dataset.c;const cr=cbrRate(st.cur);if(cr)$('rate').value=cr;haptic();chips();calc()});
+$('geo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.geo=b.dataset.g;haptic();chips();calc()});
+['amt','rate','usd','fx'].forEach(id=>$(id).addEventListener('input',calc));
+$('amt').addEventListener('blur',fmtAmt);
 document.addEventListener('click',e=>{const l=e.target.closest('a[href^="http"]');if(l&&tg&&tg.openLink){e.preventDefault();tg.openLink(l.href)}});
-$('top').textContent='Загружаю тарифы…';
-fetch('tariffs.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
- A=d.agents;
- $('chk').textContent=new Date(d.checked+'T12:00:00').toLocaleDateString('ru-RU');
- $('srcs').innerHTML=A.map(a=>'<li><a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.n)+'</a>: '+esc(a.s)+'</li>').join('');
- calc();
-}).catch(()=>{$('top').textContent='Не удалось загрузить тарифы. Обновите страницу.'});
+
 if(tg){
  tg.ready();tg.expand();
- tg.MainButton.setText('Оставить заявку на точную ставку');tg.MainButton.show();tg.MainButton.onClick(()=>last&&lead());
+ const dark=tg.colorScheme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';
+ try{tg.setHeaderColor(dark?'#0a0d13':'#eef1f5');tg.setBackgroundColor(dark?'#0a0d13':'#eef1f5')}catch(e){}
+ tg.onEvent&&tg.onEvent('themeChanged',()=>{document.documentElement.dataset.theme=tg.colorScheme==='dark'?'dark':'light'});
+ tg.MainButton.setParams({text:'Оставить заявку на точную ставку',color:'#ff3d5a',text_color:'#ffffff'});
+ tg.MainButton.show();tg.MainButton.onClick(lead);
 }else{
- const b=document.createElement('button');b.textContent='Оставить заявку на точную ставку';b.className='lead';b.onclick=()=>last&&lead();document.body.appendChild(b);
+ if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.theme='dark';
+ const b=document.createElement('button');b.className='lead';b.textContent='Оставить заявку на точную ставку';b.onclick=lead;document.querySelector('.board').before(b);
 }
+
+const tariffs=fetch('tariffs.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+ A=d.agents;$('chk').textContent=new Date(d.checked+'T12:00:00').toLocaleDateString('ru-RU');
+ $('srcs').innerHTML=A.map(a=>'<li><a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.n)+'</a>: '+esc(a.s)+'</li>').join('');
+}).catch(()=>{$('list').innerHTML='<p class="m">Не удалось загрузить тарифы. Закройте и откройте калькулятор ещё раз.</p>'});
+const rates=fetch('https://www.cbr-xml-daily.ru/daily_json.js').then(r=>r.json()).then(d=>{
+ cbr=d;
+ if(!$('rate').value)$('rate').value=cbrRate(st.cur)||'';
+ if(!$('usd').value)$('usd').value=cbrRate('USD')||'';
+}).catch(()=>{});
+Promise.allSettled([tariffs,rates]).then(()=>{
+ if(!$('rate').value)$('rate').value=80;if(!$('usd').value)$('usd').value=80;
+ fmtAmt();calc();
+});
 }
 </script>
 </body>
