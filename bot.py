@@ -65,6 +65,9 @@ def handle(m):
 
 
 def main():
+    me = call("getMe")["result"]["username"]
+    hook = call("getWebhookInfo")["result"].get("url")
+    print(f"bot: @{me}, webhook: {'yes' if hook else 'no'}")
     updates = call("getUpdates", timeout=0, allowed_updates=["message"])["result"]
     errors = 0
     for up in updates:
