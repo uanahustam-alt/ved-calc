@@ -44,11 +44,21 @@ def call(method, **params):
         {k: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v
          for k, v in params.items() if v is not None}
     ).encode()
-    try:
-        with urllib.request.urlopen(API + method, data, timeout=30) as r:
-            res = json.load(r)
-    except urllib.error.HTTPError as e:
-        res = json.load(e)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(API + method, data, timeout=30) as r:
+                res = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            res = json.load(e)
+            if e.code == 429 or e.code >= 500:
+                time.sleep(res.get("parameters", {}).get("retry_after", 2 * (attempt + 1)))
+                continue
+            break
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
     if not res.get("ok"):
         raise TgError(f"{method}: {res.get('description', 'error')}")
     return res["result"]
