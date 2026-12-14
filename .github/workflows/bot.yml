@@ -1,27 +1,11 @@
-name: bot
+# Бот теперь работает на iMac (служба ru.vedcalc.bot). Здесь осталась только ручная проверка тарифов.
+name: tariffs
 on:
-  schedule:
-    - cron: "*/5 * * * *"
-    - cron: "17 6 * * 1"
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  leads:
-    if: github.event.schedule != '17 6 * * 1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    concurrency:
-      group: leads
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 bot.py
-        env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          OWNER_CHAT_ID: ${{ secrets.OWNER_CHAT_ID }}
-          LEADS_CHAT_ID: ${{ secrets.LEADS_CHAT_ID }}
   tariffs:
-    if: github.event.schedule == '17 6 * * 1' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,4 +18,4 @@ jobs:
           git config user.name "tariff-check"
           git config user.email "actions@users.noreply.github.com"
           git add tariffs.json
-          git diff --cached --quiet || (git commit -m "Проверка тарифов" && git push)
+          git diff --cached --quiet || (git commit -m "Tariff check" && git push)
