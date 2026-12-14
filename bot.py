@@ -78,7 +78,8 @@ class Desk:
                 try:
                     self.chat = call("getChat", chat_id=cand)["id"]
                     break
-                except TgError:
+                except TgError as e:
+                    print("leads chat:", str(e)[:120])
                     continue
         if self.chat is not None:
             admins = call("getChatAdministrators", chat_id=self.chat)
@@ -240,6 +241,8 @@ def main():
                 if m["chat"]["type"] == "private":
                     handle_private(desk, m)
                 elif m["chat"]["type"] in ("group", "supergroup"):
+                    if m["chat"]["id"] != desk.chat:
+                        print("group seen:", m["chat"]["id"], m["chat"]["type"])
                     handle_group(desk, m)
         except Exception as e:  # одна ошибка не должна блокировать остальные заявки
             errors += 1
