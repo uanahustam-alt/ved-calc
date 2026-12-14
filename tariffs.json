@@ -1,22 +1,163 @@
 {
   "checked": "2026-12-14",
   "agents": [
-    {"n": "Альтер (v-alter.ru)", "k": "agent", "geo": ["CN","HK","AE","TR","EU","ID"], "cur": ["USD","EUR","CNY","AED"], "days": "до 3 раб. дней",
-     "fee": {"type": "tiers", "fixedBelowUsd": 20000, "fixedRub": 20000, "minRub": 20000, "tiers": [[30000, 1.3], [50000, 1.1], [null, 0.85]], "note": "% с НДС, мин. 20 000 ₽"},
-     "url": "https://v-alter.ru/", "s": "до $20 тыс. — 20 000 ₽; $20–30 тыс. — 1,3%; $30–50 тыс. — 1,1%; от $50 тыс. — 0,85% (с НДС)", "marker": "0,85%"},
-    {"n": "AgentPayout", "k": "agent", "geo": null, "cur": null, "days": "1–3 раб. дня",
-     "fee": {"type": "pct", "p": 1, "t": "от 1%"}, "url": "https://agentpayout.ru/", "s": "от 1%, 1–3 рабочих дня", "marker": "от 1%"},
-    {"n": "F3", "k": "agent", "geo": null, "cur": ["USD","EUR","CNY","AED"], "days": "1–3 дня",
-     "fee": {"type": "pct", "p": 1.5, "t": "от 1,5%"}, "url": "https://f3one.com/", "s": "от 1,5%, 1–3 дня", "marker": "1,5%"},
-    {"n": "AMX", "k": "agent", "geo": ["CN","JP","KR","HK"], "cur": ["USD","CNY"], "days": "1–3 дня", "min": 5000,
-     "fee": {"type": "pct", "p": 1.5, "t": "1,5%, от $5 000"}, "url": "https://amxpayment.ltd/", "s": "1,5%, минимум $5 000", "marker": "1,5%"},
-    {"n": "A7", "k": "agent", "geo": null, "cur": null, "days": "день в день (по обзорам)",
-     "fee": {"type": "pct", "p": 0.36, "t": "от 0,36% (по обзорам)"}, "url": "https://vc.ru/money/2191117-kak-oplatit-invoyc-v-kitaj-2025", "s": "от 0,36% по рекламным обзорам"},
-    {"n": "Точка Банк", "k": "bank", "geo": ["CN","AE","TR","EU"], "cur": null, "days": "от 1 дня",
-     "fee": {"type": "pct", "p": 0.3, "t": "в валюте от 0,3%"}, "url": "https://tochka.com/rko/ved-reg/", "s": "в валюте от 0,3%, в рублях от 0,12%", "marker": "0,3%"},
-    {"n": "Типичный агент без авансов", "k": "ref", "geo": null, "cur": null, "days": "—",
-     "fee": {"type": "pct", "p": 2, "t": "около 2%"}, "url": "https://allo.tochka.com/oplata-za-granicu", "s": "ориентир из статьи Точки"},
-    {"n": "Dalistra", "k": "agent", "geo": null, "cur": null, "days": "1–3 раб. дня",
-     "fee": null, "url": "https://dalistragroup.com/services/oplata-invoisa/", "s": "тариф не опубликован"}
+    {
+      "n": "Альтер (v-alter.ru)",
+      "k": "agent",
+      "geo": [
+        "CN",
+        "HK",
+        "AE",
+        "TR",
+        "EU",
+        "ID"
+      ],
+      "cur": [
+        "USD",
+        "EUR",
+        "CNY",
+        "AED"
+      ],
+      "days": "до 3 раб. дней",
+      "fee": {
+        "type": "tiers",
+        "fixedBelowUsd": 20000,
+        "fixedRub": 20000,
+        "minRub": 20000,
+        "tiers": [
+          [
+            30000,
+            1.3
+          ],
+          [
+            50000,
+            1.1
+          ],
+          [
+            null,
+            0.85
+          ]
+        ],
+        "note": "% с НДС, мин. 20 000 ₽"
+      },
+      "url": "https://v-alter.ru/",
+      "s": "до $20 тыс. — 20 000 ₽; $20–30 тыс. — 1,3%; $30–50 тыс. — 1,1%; от $50 тыс. — 0,85% (с НДС)",
+      "marker": "0,85%"
+    },
+    {
+      "n": "AgentPayout",
+      "k": "agent",
+      "geo": null,
+      "cur": null,
+      "days": "1–3 раб. дня",
+      "fee": {
+        "type": "pct",
+        "p": 1,
+        "t": "от 1%"
+      },
+      "url": "https://agentpayout.ru/",
+      "s": "от 1%, 1–3 рабочих дня",
+      "marker": "от 1%"
+    },
+    {
+      "n": "F3",
+      "k": "agent",
+      "geo": null,
+      "cur": [
+        "USD",
+        "EUR",
+        "CNY",
+        "AED"
+      ],
+      "days": "1–3 дня",
+      "fee": {
+        "type": "pct",
+        "p": 1.5,
+        "t": "от 1,5%"
+      },
+      "url": "https://f3one.com/",
+      "s": "от 1,5%, 1–3 дня"
+    },
+    {
+      "n": "AMX",
+      "k": "agent",
+      "geo": [
+        "CN",
+        "JP",
+        "KR",
+        "HK"
+      ],
+      "cur": [
+        "USD",
+        "CNY"
+      ],
+      "days": "1–3 дня",
+      "min": 5000,
+      "fee": {
+        "type": "pct",
+        "p": 1.5,
+        "t": "1,5%, от $5 000"
+      },
+      "url": "https://amxpayment.ltd/",
+      "s": "1,5%, минимум $5 000",
+      "marker": "1,5%"
+    },
+    {
+      "n": "A7",
+      "k": "agent",
+      "geo": null,
+      "cur": null,
+      "days": "день в день (по обзорам)",
+      "fee": {
+        "type": "pct",
+        "p": 0.36,
+        "t": "от 0,36% (по обзорам)"
+      },
+      "url": "https://vc.ru/money/2191117-kak-oplatit-invoyc-v-kitaj-2025",
+      "s": "от 0,36% по рекламным обзорам"
+    },
+    {
+      "n": "Точка Банк",
+      "k": "bank",
+      "geo": [
+        "CN",
+        "AE",
+        "TR",
+        "EU"
+      ],
+      "cur": null,
+      "days": "от 1 дня",
+      "fee": {
+        "type": "pct",
+        "p": 0.3,
+        "t": "в валюте от 0,3%"
+      },
+      "url": "https://tochka.com/rko/ved-reg/",
+      "s": "в валюте от 0,3%, в рублях от 0,12%"
+    },
+    {
+      "n": "Типичный агент без авансов",
+      "k": "ref",
+      "geo": null,
+      "cur": null,
+      "days": "—",
+      "fee": {
+        "type": "pct",
+        "p": 2,
+        "t": "около 2%"
+      },
+      "url": "https://allo.tochka.com/oplata-za-granicu",
+      "s": "ориентир из статьи Точки"
+    },
+    {
+      "n": "Dalistra",
+      "k": "agent",
+      "geo": null,
+      "cur": null,
+      "days": "1–3 раб. дня",
+      "fee": null,
+      "url": "https://dalistragroup.com/services/oplata-invoisa/",
+      "s": "тариф не опубликован"
+    }
   ]
 }

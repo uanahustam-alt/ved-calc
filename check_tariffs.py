@@ -4,6 +4,7 @@
 перепроверить. Если всё на месте, в tariffs.json обновляется дата проверки.
 """
 import datetime
+import html
 import json
 import os
 import re
@@ -18,7 +19,11 @@ def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (tariff check)"})
     with urllib.request.urlopen(req, timeout=40) as r:
         text = r.read().decode("utf-8", "ignore")
-    return re.sub(r"[\s  ]+", " ", text)
+    return squash(html.unescape(text))
+
+
+def squash(s):
+    return re.sub(r"[\s\u00a0\u202f\u2009]+", "", s)
 
 
 def notify(text):
@@ -38,7 +43,7 @@ def main():
             continue
         try:
             page = fetch(a["url"])
-            if marker not in page:
+            if squash(marker) not in page:
                 problems.append(f"• {a['n']}: на сайте больше не видно «{marker}» — {a['url']}")
         except Exception as e:
             problems.append(f"• {a['n']}: сайт не открылся ({type(e).__name__}) — {a['url']}")
